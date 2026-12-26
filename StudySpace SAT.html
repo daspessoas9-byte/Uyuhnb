@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StudySpace SAT</title>
+<meta name="claude:search" content="Central minimalista de estudos para o SAT: plano do dia, treino de Reading and Writing e Math com questões de IA, flashcards de vocabulário e registro de notas dos simulados do Bluebook, com escolha de cor.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--h:345;--s:50%;--bg:hsl(var(--h) var(--s) 98%);--card:#fff;--ink:hsl(var(--h) 8% 12%);--mut:hsl(var(--h) 5% 42%);--acc:hsl(var(--h) var(--s) 38%);--on:#fff;--line:hsl(var(--h) var(--s) 90%);--soft:hsl(var(--h) var(--s) 94%);--bad:#a12626;--good:#2f7a4f;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:hsl(var(--h) 6% 8%);--card:hsl(var(--h) 6% 12%);--ink:hsl(var(--h) 8% 93%);--mut:hsl(var(--h) 5% 65%);--acc:hsl(var(--h) var(--s) 74%);--on:#151515;--line:hsl(var(--h) 6% 22%);--soft:hsl(var(--h) 12% 19%);--bad:#ff9c9c;--good:#8fd0a8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:hsl(var(--h) 6% 8%);--card:hsl(var(--h) 6% 12%);--ink:hsl(var(--h) 8% 93%);--mut:hsl(var(--h) 5% 65%);--acc:hsl(var(--h) var(--s) 74%);--on:#151515;--line:hsl(var(--h) 6% 22%);--soft:hsl(var(--h) 12% 19%);--bad:#ff9c9c;--good:#8fd0a8;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:inherit}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif}
+main{max-width:36rem;margin:auto;padding:1.25rem 1rem 6rem}
+h1{margin:0;font-size:1.35rem;font-weight:600}h2{margin:1.4rem 0 .3rem;font-size:1rem;font-weight:600;grid-column:1/-1}
+a{color:var(--acc);font-weight:600}
+.row{display:flex;gap:.5rem;flex-wrap:wrap}.row>*{flex:1}
+button,input,textarea,select{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:.6rem;background:var(--card);padding:.65rem .8rem}
+button{cursor:pointer}.main{background:var(--acc);color:var(--on);border-color:var(--acc)}
+input,textarea,select{width:100%;margin-bottom:.6rem}
+.dot{width:1.5rem;height:1.5rem;padding:0;border-radius:50%;margin:.6rem .6rem 0 0}.dot[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--line);padding:.4rem .3rem calc(.4rem + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0;font-size:.78rem;padding:.55rem .1rem}nav [aria-pressed=true]{background:var(--soft);font-weight:600}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:1rem;margin:.7rem 0;overflow-wrap:anywhere}
+.q{white-space:pre-wrap}.word{font-size:1.8rem;font-weight:600}.mut{color:var(--mut)}
+.opt,.dom{display:block;width:100%;text-align:left;margin:.35rem 0}
+.bar{height:.3rem;border-radius:1rem;background:var(--line);overflow:hidden}.bar b{display:block;height:100%;background:var(--acc)}
+.ok{border:3px solid var(--good)}.no{border:3px solid var(--bad)}
+.chart{display:flex;align-items:flex-end;gap:.5rem;overflow-x:auto}.chart div{flex:1;min-width:2.6rem;text-align:center}.chart i{display:block;background:var(--acc);border-radius:.3rem .3rem 0 0}
+@media(min-width:760px){main{max-width:68rem;padding:2rem 2rem 2rem 10rem}nav{right:auto;top:0;width:8rem;flex-direction:column;justify-content:center;gap:.3rem;border-right:1px solid var(--line)}nav button{flex:0;font-size:.9rem}#home,#list,#tlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1rem;align-items:start}.wide{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>StudySpace SAT</h1><div class="mut" id="date"></div><div id="colors"></div></header>
+<p id="st" class="mut" role="status">Carregando…</p>
+<section id="home"></section>
+<section id="rev" hidden></section>
+<section id="add" hidden>
+<input id="w" placeholder="Palavra em inglês" aria-label="Palavra em inglês" autocapitalize="off" maxlength="60">
+<textarea id="s" rows="3" placeholder="Frase onde ela apareceu" aria-label="Frase" maxlength="600"></textarea>
+<input id="m" placeholder="Significado (opcional, a IA preenche)" aria-label="Significado" maxlength="200">
+<button class="main" id="save" disabled>Salvar palavra</button>
+<div id="list"></div>
+</section>
+<section id="quiz" hidden></section>
+<section id="sim" hidden>
+<div class="card"><p>Os simulados ficam no Bluebook e as notas no My Practice. Registre aqui para acompanhar sua evolução.</p><div class="row"><a href="https://bluebook.collegeboard.org/students/practice" target="_blank" rel="noopener">Abrir Bluebook</a><a href="https://mypractice.collegeboard.org" target="_blank" rel="noopener">Abrir My Practice</a></div></div>
+<label id="shotbox" class="card" hidden>Importar nota por print<input type="file" id="shot" accept="image/*"></label>
+<input id="tn" placeholder="Nome do simulado" aria-label="Nome do simulado" maxlength="40">
+<input id="td" type="date" aria-label="Data">
+<input id="trw" type="number" inputmode="numeric" placeholder="Reading and Writing (200 a 800)" aria-label="Nota Reading and Writing">
+<input id="tm" type="number" inputmode="numeric" placeholder="Math (200 a 800)" aria-label="Nota Math">
+<button class="main" id="tsave" disabled>Salvar nota</button>
+<div id="tlist"></div>
+</section>
+</main>
+<nav><button data-t="home">Hoje</button><button data-t="rev">Revisar</button><button data-t="add">Palavras</button><button data-t="quiz">Treino</button><button data-t="sim">Simulados</button></nav>
+<script>
+const $=i=>document.getElementById(i);
+const el=(tag,text,cls,parent)=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;parent.append(e);return e};
+const btn=(text,parent,fn,cls='')=>{const b=el('button',text,cls,parent);b.type='button';b.onclick=fn;return b};
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv')};
+const mix=a=>a.sort(()=>Math.random()-.5);
+const say=t=>$('st').textContent=t;
+const GAP=[1,3,7,14];
+let words=new Map(),db,base,ai,cur,shown=false,busy=false,stats={},pick='info',tests=new Map();
+const slow=setTimeout(()=>say('Está demorando. Verifique a conexão.'),10000);
+
+function ready(msg){clearTimeout(slow);say(msg);$('save').disabled=$('tsave').disabled=false;review();list();home();sim()}
+function local(){try{words=new Map(JSON.parse(localStorage.getItem('sat')||'[]'));stats=JSON.parse(localStorage.getItem('satp')||'{}');tests=new Map(JSON.parse(localStorage.getItem('satt')||'[]'))}catch{}ready('Salvando só neste aparelho.')}
+async function store(id,w){
+  w?words.set(id,w):words.delete(id);review();list();home();
+  try{
+    if(!db)localStorage.setItem('sat',JSON.stringify([...words]));
+    else{const d=db.doc(base+'/'+id);await(w?d.set(w):d.delete())}
+  }catch{say('Não consegui salvar. Tente de novo.')}
+}
+async function explain(id){
+  const w=words.get(id);if(!ai||!w)return;
+  say('A IA está explicando “'+w.w+'”…');
+  try{
+    const r=await ai.json(`Explain the English word "${w.w}" to a Brazilian SAT student, in the sense used in this sentence (may be empty): "${w.s}". Reply only JSON {"pt":"meaning in Brazilian Portuguese","en":"short simple English definition","ex":"another English example sentence"}`);
+    const now=words.get(id);
+    if(now)await store(id,{...now,pt:now.pt||String(r.pt),en:String(r.en),ex:String(r.ex)});
+    say('');
+  }catch{say('A IA não respondeu. Toque em “Explicar” para tentar de novo.')}
+}
+function info(w,box){for(const[t,c]of[[w.pt,''],[w.en,'mut'],[w.ex,'mut']])if(t)el('p',t,c,box)}
+function review(){
+  const r=$('rev');r.textContent='';
+  const due=[...words].filter(([,w])=>w.due<=day()).sort((a,b)=>(a[1].at||0)-(b[1].at||0));
+  if(!due.length){el('p',words.size?'Nada para revisar hoje. Que tal fazer o quiz?':'Nenhuma palavra ainda. Salve a primeira na aba Palavras.','card',r);return}
+  const[id,w]=due[0];
+  if(id!==cur){cur=id;shown=false}
+  el('p','Para revisar hoje: '+due.length,'mut',r);
+  const c=el('div','','card',r);el('div',w.w,'word',c);
+  if(w.s)el('p',w.s,'',c);
+  if(!shown){btn('Mostrar significado',r,()=>{shown=true;review()},'main');return}
+  info(w,c);
+  if(!w.pt&&!w.en)el('p','Sem explicação ainda.','mut',c);
+  const grade=ok=>{cur=null;store(id,{...w,box:ok?w.box+1:0,due:ok?day(GAP[Math.min(w.box,3)]):day(),at:Date.now()})};
+  const row=el('div','','row',r);
+  btn('Errei',row,()=>grade(false));btn('Acertei',row,()=>grade(true),'main');
+}
+function list(){
+  const l=$('list');l.textContent='';
+  for(const[id,w]of[...words].reverse()){
+    const c=el('div','','card',l);el('b',w.w,'',c);
+    if(w.s)el('p',w.s,'mut',c);
+    info(w,c);
+    const row=el('div','','row',c);
+    if(ai&&!w.en)btn('Explicar',row,()=>explain(id));
+    const d=btn('Apagar',row,()=>{if(d.dataset.sure)store(id);else{d.dataset.sure=1;d.textContent='Toque de novo para apagar'}});
+  }
+}
+const D={info:['Ideias e informações','Information and Ideas'],craft:['Vocabulário e estrutura','Craft and Structure'],expr:['Expressão de ideias','Expression of Ideas'],conv:['Gramática','Standard English Conventions'],alg:['Álgebra','Algebra'],adv:['Matemática avançada','Advanced Math'],data:['Dados e problemas','Problem-Solving and Data Analysis'],geo:['Geometria e trigonometria','Geometry and Trigonometry']};
+const score=k=>stats[k]?stats[k][0]/stats[k][1]:-1;
+const train=k=>{pick=k;tab('quiz');ask()};
+function home(){
+  const h=$('home');h.textContent='';
+  const due=[...words.values()].filter(w=>w.due<=day()).length,weak=Object.keys(D).sort((a,b)=>score(a)-score(b))[0];
+  const c=el('div','','card wide',h);el('b','Seu plano','',c);
+  btn(due?'1. Revisar palavras: '+due:'1. Salvar uma palavra nova',c,()=>tab(due?'rev':'add'),'opt');
+  btn('2. Treinar '+D[weak][0],c,()=>train(weak),'opt main');
+  for(const k in D){
+    if(k==='info')el('h2','Reading and Writing','',h);
+    if(k==='alg')el('h2','Math','',h);
+    const[r,t]=stats[k]||[0,0],b=btn('',h,()=>train(k),'dom');
+    el('div',D[k][0]+(t?': '+Math.round(r/t*100)+'% de '+t:' (não testado)'),'',b);
+    el('b','','',el('div','','bar',b)).style.width=(t?r/t*100:0)+'%';
+  }
+}
+function quizHome(msg){
+  const q=$('quiz');q.textContent='';
+  const s=el('select','','',q);s.setAttribute('aria-label','Assunto');
+  for(const k in D)el('option',D[k][0],'',s).value=k;
+  s.value=pick;s.onchange=()=>pick=s.value;
+  if(msg)el('p',msg,'card',q);
+  btn('Nova pergunta',q,ask,'main');
+}
+async function ask(){
+  if(busy)return;
+  if(!ai)return quizHome('Para gerar questões, o app precisa usar a IA. Tente de novo em instantes.');
+  const k=pick,[r,t]=stats[k]||[0,0],lv=t<5||r/t<.6?'easy':r/t<.85?'medium':'hard',q=$('quiz');
+  q.textContent='';el('p','Montando a pergunta…','card',q);busy=true;
+  const known=k==='craft'&&words.size?' Prefer a Words in Context question testing one of: '+[...words.values()].slice(-20).map(w=>w.w).join(', ')+'.':'';
+  let p;
+  try{p=await ai.json(`Write one original digital SAT multiple-choice question, domain "${D[k][1]}", ${lv} difficulty. Plain text only (math like x^2). Include a short passage if Reading and Writing. Solve it yourself and make sure exactly one choice is correct.${known} Reply only JSON {"text":"","right":"","wrong":["","",""],"why":"simple step-by-step explanation in Brazilian Portuguese"}`,{cache:false})}catch{}
+  busy=false;
+  if(!(p&&p.text&&p.right!=null&&Array.isArray(p.wrong))){pick=k;return quizHome('A IA não respondeu. Tente de novo.')}
+  q.textContent='';el('p',D[k][0],'mut',q);el('div',p.text,'card q',q);
+  const right=String(p.right);
+  const opts=mix([right,...p.wrong.map(String)]).map(o=>{
+    const b=btn(o,q,()=>{
+      opts.forEach(x=>{x.disabled=true;if(x.textContent===right)x.classList.add('ok')});
+      if(o!==right)b.classList.add('no');
+      el('div',(o===right?'Certo! ':'A resposta é: '+right+'\n')+(p.why||''),'card q',q);
+      btn('Próxima',q,()=>{pick=k;ask()},'main');btn('Trocar assunto',q,()=>quizHome());
+      const[a,n]=stats[k]||[0,0];stats={...stats,[k]:[a+(o===right?1:0),n+1]};home();saveStats();
+    },'opt');
+    return b;
+  });
+}
+async function saveStats(){
+  try{if(db)await db.doc(base+'/stats').set(stats);else localStorage.setItem('satp',JSON.stringify(stats))}
+  catch{say('Não consegui salvar seu progresso.')}
+}
+function tab(t){
+  for(const s of['home','rev','add','quiz','sim'])$(s).hidden=s!==t;
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+$('save').onclick=()=>{
+  const w=$('w').value.trim();if(!w)return $('w').focus();
+  const id=Date.now().toString(36);
+  store(id,{w,s:$('s').value.trim(),pt:$('m').value.trim(),box:0,due:day()});
+  $('w').value=$('s').value=$('m').value='';
+  explain(id);
+};
+function sim(){
+  const l=$('tlist');l.textContent='';
+  const a=[...tests].sort((x,y)=>x[1].d.localeCompare(y[1].d));
+  if(!a.length){el('p','Nenhuma nota ainda.','card wide',l);return}
+  const ch=el('div','','card chart wide',l);
+  for(const[,t]of a){const c=el('div','','',ch);el('small',t.rw+t.m,'',c);el('i','','',c).style.height=(t.rw+t.m-300)/160+'rem'}
+  for(const[id,t]of a.reverse()){
+    const c=el('div','','card',l);el('b',t.n+': '+(t.rw+t.m)+' de 1600','',c);
+    el('div','Reading and Writing: '+t.rw,'mut',c);el('div','Math: '+t.m,'mut',c);el('div',t.d.split('-').reverse().join('/'),'mut',c);
+    const d=btn('Apagar',c,()=>{if(d.dataset.sure)saveTest(id);else{d.dataset.sure=1;d.textContent='Toque de novo para apagar'}});
+  }
+}
+async function saveTest(id,t){
+  t?tests.set(id,t):tests.delete(id);sim();
+  try{if(!db)localStorage.setItem('satt',JSON.stringify([...tests]));else{const d=db.doc(base+'/'+id);await(t?d.set(t):d.delete())}}
+  catch{say('Não consegui salvar a nota.')}
+}
+$('tsave').onclick=()=>{
+  const rw=+$('trw').value,m=+$('tm').value,ok=v=>v>=200&&v<=800;
+  if(!ok(rw)||!ok(m))return say('Cada nota vai de 200 a 800.');
+  say('Nota salva.');saveTest('t_'+Date.now().toString(36),{n:$('tn').value.trim()||'Simulado',d:$('td').value||day(),rw,m});
+  $('tn').value=$('td').value=$('trw').value=$('tm').value='';
+};
+$('shot').onchange=async e=>{
+  const f=e.target.files[0];if(!f||!ai)return;say('Lendo o print…');
+  try{
+    const r=await ai.json('Screenshot of SAT practice scores from College Board My Practice. Extract the most recent test shown. Reply only JSON {"n":"test name","d":"YYYY-MM-DD or empty","rw":0,"m":0}, using 0 for anything not visible. Never guess.',{images:[f],cache:false});
+    $('tn').value=r.n||'';$('td').value=r.d||'';$('trw').value=r.rw||'';$('tm').value=r.m||'';
+    say('Confira os dados abaixo e toque em Salvar nota.');
+  }catch{say('Não consegui ler o print. Digite as notas.')}
+  e.target.value='';
+};
+const COLORS={Rosa:[345,50],Lilás:[260,45],Azul:[215,60],Verde:[150,35],Bege:[30,35],Grafite:[220,0]};
+function paint(n){
+  const[h,v]=COLORS[n]||COLORS.Rosa,r=document.documentElement.style;
+  r.setProperty('--h',h);r.setProperty('--s',v+'%');
+  for(const b of $('colors').children)b.setAttribute('aria-pressed',b.title===n);
+  try{localStorage.setItem('satc',n)}catch{}
+}
+for(const n in COLORS){const b=btn('',$('colors'),()=>paint(n),'dot');b.title=n;b.setAttribute('aria-label','Cor '+n);b.style.background=`hsl(${COLORS[n][0]} ${COLORS[n][1]}% 50%)`}
+let color='Rosa';try{color=localStorage.getItem('satc')||color}catch{}paint(color);
+tab('home');quizHome();$('date').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+const use=async n=>window.claude?window.claude.use(n):null;
+use('sample').then(x=>{ai=x;if(x){list();x.limits().then(l=>$('shotbox').hidden=!l.images).catch(()=>{})}});
+(async()=>{
+  const d=await use('db'),u=await use('user'),uid=d&&u&&await u.id();
+  if(!uid)return local();
+  db=d;base='data/users/'+uid;
+  db.collection(base).onSnapshot(
+    q=>{const a=q.docs.map(x=>[x.id,{...x.data()}]);stats=Object.fromEntries(a).stats||{};tests=new Map(a.filter(([k])=>k.startsWith('t_')));words=new Map(a.filter(([k])=>k!=='stats'&&!k.startsWith('t_')));ready('')},
+    ()=>say('Não consegui carregar. Recarregue a página.'));
+})().catch(local);
+</script>
+</body>
+</html>
